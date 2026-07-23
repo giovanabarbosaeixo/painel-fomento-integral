@@ -150,6 +150,35 @@ st.markdown(
         padding: 0.6rem;
         box-shadow: 0 2px 10px rgba(25, 45, 77, 0.06);
     }}
+
+    /* ─ Abas ─ */
+    div[data-testid="stTabs"] div[role="tablist"] {{
+        gap: 1.6rem;
+        border-bottom: 1px solid #e4e8f0;
+    }}
+    div[data-testid="stTabs"] button[role="tab"] {{
+        background: transparent;
+        color: #8a97ab;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        padding: 0.6rem 0.1rem;
+    }}
+    div[data-testid="stTabs"] button[role="tab"]:hover {{
+        color: {NAVY};
+    }}
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+        color: {NAVY};
+        font-weight: 700;
+    }}
+    div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {{
+        background-color: {WINE} !important;
+        height: 3px;
+    }}
+    div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{
+        display: none;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -311,200 +340,202 @@ c8.metric("% Pago", fmt_pct(pct_pago))
 
 st.divider()
 
+# ─── Abas principais ─────────────────────────────────────────────────────────
+tab_evolucao, tab_ranking, tab_comparacoes, tab_tabela = st.tabs(
+    [
+        "Dotação, Empenho, Liquidação e Pagamento",
+        "Ranking por Estado e Município",
+        "Comparações",
+        "Tabela Detalhada por Município",
+    ]
+)
+
 # ─── Comparação dotação > empenho > liquidação > pagamento ──────────────────
-st.subheader("Dotação, Empenho, Liquidação e Pagamento")
-
-fig_evolucao = go.Figure(
-    go.Bar(
-        x=["Dotação Atualizada", "Despesas Empenhadas", "Despesas Liquidadas", "Despesas Pagas"],
-        y=[dotacao, empenhada, liquidada, paga],
-        marker={"color": CORES_EVOLUCAO},
-        text=[dotacao, empenhada, liquidada, paga],
-        texttemplate="%{text:,.2f}",
-        textposition="outside",
+with tab_evolucao:
+    fig_evolucao = go.Figure(
+        go.Bar(
+            x=["Dotação Atualizada", "Despesas Empenhadas", "Despesas Liquidadas", "Despesas Pagas"],
+            y=[dotacao, empenhada, liquidada, paga],
+            marker={"color": CORES_EVOLUCAO},
+            text=[dotacao, empenhada, liquidada, paga],
+            texttemplate="%{text:,.2f}",
+            textposition="outside",
+        )
     )
-)
-fig_evolucao.update_layout(
-    template=TEMPLATE_PLOTLY,
-    height=420,
-    xaxis_title="",
-    yaxis_title="Valor (R$)",
-)
-st.plotly_chart(fig_evolucao, use_container_width=True)
-
-st.divider()
+    fig_evolucao.update_layout(
+        template=TEMPLATE_PLOTLY,
+        height=420,
+        xaxis_title="",
+        yaxis_title="Valor (R$)",
+    )
+    st.plotly_chart(fig_evolucao, use_container_width=True)
 
 # ─── Ranking de estados e municípios ─────────────────────────────────────────
-st.subheader("Ranking por Estado e Município")
+with tab_ranking:
+    indicador_map = {
+        "Dotação Atualizada": "VAL_DOTA_ATUA",
+        "Despesas Empenhadas": "VAL_DESP_EMPE",
+        "Despesas Liquidadas": "VAL_DESP_LIQU",
+        "Despesas Pagas": "VAL_DESP_PAGA",
+    }
+    indicador_nome = st.selectbox("Indicador para o ranking", list(indicador_map.keys()), index=1)
+    indicador_col = indicador_map[indicador_nome]
 
-indicador_map = {
-    "Dotação Atualizada": "VAL_DOTA_ATUA",
-    "Despesas Empenhadas": "VAL_DESP_EMPE",
-    "Despesas Liquidadas": "VAL_DESP_LIQU",
-    "Despesas Pagas": "VAL_DESP_PAGA",
-}
-indicador_nome = st.selectbox("Indicador para o ranking", list(indicador_map.keys()), index=1)
-indicador_col = indicador_map[indicador_nome]
+    col_uf, col_muni = st.columns(2)
 
-col_uf, col_muni = st.columns(2)
+    with col_uf:
+        rank_uf = (
+            df_top.groupby("SIG_UF", as_index=False)[indicador_col]
+            .sum()
+            .sort_values(indicador_col, ascending=True)
+        )
+        fig_uf = px.bar(
+            rank_uf,
+            x=indicador_col,
+            y="SIG_UF",
+            orientation="h",
+            title=f"{indicador_nome} por Estado",
+            labels={indicador_col: indicador_nome, "SIG_UF": "UF"},
+            color_discrete_sequence=[NAVY],
+        )
+        fig_uf.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 20 * len(rank_uf)))
+        st.plotly_chart(fig_uf, use_container_width=True)
 
-with col_uf:
-    rank_uf = (
-        df_top.groupby("SIG_UF", as_index=False)[indicador_col]
-        .sum()
-        .sort_values(indicador_col, ascending=True)
-    )
-    fig_uf = px.bar(
-        rank_uf,
-        x=indicador_col,
-        y="SIG_UF",
-        orientation="h",
-        title=f"{indicador_nome} por Estado",
-        labels={indicador_col: indicador_nome, "SIG_UF": "UF"},
-        color_discrete_sequence=[NAVY],
-    )
-    fig_uf.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 20 * len(rank_uf)))
-    st.plotly_chart(fig_uf, use_container_width=True)
-
-with col_muni:
-    top_n = st.slider("Quantidade de municípios no ranking", 5, 30, 15)
-    rank_muni = (
-        df_top.groupby("MUNI_UF", as_index=False)[indicador_col]
-        .sum()
-        .sort_values(indicador_col, ascending=False)
-        .head(top_n)
-        .sort_values(indicador_col, ascending=True)
-    )
-    fig_muni = px.bar(
-        rank_muni,
-        x=indicador_col,
-        y="MUNI_UF",
-        orientation="h",
-        title=f"Top {top_n} Municípios - {indicador_nome}",
-        labels={indicador_col: indicador_nome, "MUNI_UF": "Município"},
-        color_discrete_sequence=[NAVY],
-    )
-    fig_muni.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 24 * len(rank_muni)))
-    st.plotly_chart(fig_muni, use_container_width=True)
-
-st.divider()
+    with col_muni:
+        top_n = st.slider("Quantidade de municípios no ranking", 5, 30, 15)
+        rank_muni = (
+            df_top.groupby("MUNI_UF", as_index=False)[indicador_col]
+            .sum()
+            .sort_values(indicador_col, ascending=False)
+            .head(top_n)
+            .sort_values(indicador_col, ascending=True)
+        )
+        fig_muni = px.bar(
+            rank_muni,
+            x=indicador_col,
+            y="MUNI_UF",
+            orientation="h",
+            title=f"Top {top_n} Municípios - {indicador_nome}",
+            labels={indicador_col: indicador_nome, "MUNI_UF": "Município"},
+            color_discrete_sequence=[NAVY],
+        )
+        fig_muni.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 24 * len(rank_muni)))
+        st.plotly_chart(fig_muni, use_container_width=True)
 
 # ─── FUNDEB 70 x FUNDEB 30 | Creche/Pré-escola/Outros | Correntes x Capital ──
-st.subheader("Comparações")
+with tab_comparacoes:
+    col_a, col_b, col_c = st.columns(3)
 
-col_a, col_b, col_c = st.columns(3)
+    with col_a:
+        fundeb = df_top.groupby("NOM_CLAS", as_index=False)[["VAL_DESP_EMPE", "VAL_DESP_PAGA"]].sum()
+        fundeb_long = fundeb.melt(id_vars="NOM_CLAS", var_name="indicador", value_name="valor")
+        fundeb_long["indicador"] = fundeb_long["indicador"].map(
+            {"VAL_DESP_EMPE": "Empenhada", "VAL_DESP_PAGA": "Paga"}
+        )
+        fig_fundeb = px.bar(
+            fundeb_long,
+            x="indicador",
+            y="valor",
+            color="NOM_CLAS",
+            barmode="group",
+            title="FUNDEB 70 x FUNDEB 30",
+            labels={"valor": "Valor (R$)", "indicador": "", "NOM_CLAS": "Classificação"},
+            color_discrete_sequence=CORES_CATEGORICAS,
+        )
+        fig_fundeb.update_layout(
+            template=TEMPLATE_PLOTLY,
+            height=420,
+            legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
+            margin=dict(b=80),
+        )
+        st.plotly_chart(fig_fundeb, use_container_width=True)
 
-with col_a:
-    fundeb = df_top.groupby("NOM_CLAS", as_index=False)[["VAL_DESP_EMPE", "VAL_DESP_PAGA"]].sum()
-    fundeb_long = fundeb.melt(id_vars="NOM_CLAS", var_name="indicador", value_name="valor")
-    fundeb_long["indicador"] = fundeb_long["indicador"].map(
-        {"VAL_DESP_EMPE": "Empenhada", "VAL_DESP_PAGA": "Paga"}
-    )
-    fig_fundeb = px.bar(
-        fundeb_long,
-        x="indicador",
-        y="valor",
-        color="NOM_CLAS",
-        barmode="group",
-        title="FUNDEB 70 x FUNDEB 30",
-        labels={"valor": "Valor (R$)", "indicador": "", "NOM_CLAS": "Classificação"},
-        color_discrete_sequence=CORES_CATEGORICAS,
-    )
-    fig_fundeb.update_layout(
-        template=TEMPLATE_PLOTLY,
-        height=420,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
-        margin=dict(b=80),
-    )
-    st.plotly_chart(fig_fundeb, use_container_width=True)
+    with col_b:
+        ident = df_top.groupby("IDN_EDUC_INFANTIL", as_index=False)["VAL_DESP_EMPE"].sum()
+        fig_ident = px.pie(
+            ident,
+            names="IDN_EDUC_INFANTIL",
+            values="VAL_DESP_EMPE",
+            hole=0.5,
+            title="Creche x Pré-escola x Outros (Empenhada)",
+            color_discrete_sequence=CORES_CATEGORICAS,
+        )
+        fig_ident.update_layout(
+            template=TEMPLATE_PLOTLY,
+            height=420,
+            legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5, title=None),
+            margin=dict(b=80),
+        )
+        st.plotly_chart(fig_ident, use_container_width=True)
 
-with col_b:
-    ident = df_top.groupby("IDN_EDUC_INFANTIL", as_index=False)["VAL_DESP_EMPE"].sum()
-    fig_ident = px.pie(
-        ident,
-        names="IDN_EDUC_INFANTIL",
-        values="VAL_DESP_EMPE",
-        hole=0.5,
-        title="Creche x Pré-escola x Outros (Empenhada)",
-        color_discrete_sequence=CORES_CATEGORICAS,
-    )
-    fig_ident.update_layout(
-        template=TEMPLATE_PLOTLY,
-        height=420,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5, title=None),
-        margin=dict(b=80),
-    )
-    st.plotly_chart(fig_ident, use_container_width=True)
-
-with col_c:
-    item_map = {30000000: "Despesas Correntes", 40000000: "Despesas de Capital"}
-    capital = df_top.copy()
-    capital["Tipo"] = capital["COD_EXIB_ITEM"].map(item_map)
-    capital_g = capital.groupby("Tipo", as_index=False)[["VAL_DESP_EMPE", "VAL_DESP_PAGA"]].sum()
-    capital_long = capital_g.melt(id_vars="Tipo", var_name="indicador", value_name="valor")
-    capital_long["indicador"] = capital_long["indicador"].map(
-        {"VAL_DESP_EMPE": "Empenhada", "VAL_DESP_PAGA": "Paga"}
-    )
-    fig_capital = px.bar(
-        capital_long,
-        x="indicador",
-        y="valor",
-        color="Tipo",
-        barmode="group",
-        title="Despesas Correntes x Capital",
-        labels={"valor": "Valor (R$)", "indicador": ""},
-        color_discrete_sequence=CORES_CATEGORICAS,
-    )
-    fig_capital.update_layout(
-        template=TEMPLATE_PLOTLY,
-        height=420,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
-        margin=dict(b=80),
-    )
-    st.plotly_chart(fig_capital, use_container_width=True)
-
-st.divider()
+    with col_c:
+        item_map = {30000000: "Despesas Correntes", 40000000: "Despesas de Capital"}
+        capital = df_top.copy()
+        capital["Tipo"] = capital["COD_EXIB_ITEM"].map(item_map)
+        capital_g = capital.groupby("Tipo", as_index=False)[["VAL_DESP_EMPE", "VAL_DESP_PAGA"]].sum()
+        capital_long = capital_g.melt(id_vars="Tipo", var_name="indicador", value_name="valor")
+        capital_long["indicador"] = capital_long["indicador"].map(
+            {"VAL_DESP_EMPE": "Empenhada", "VAL_DESP_PAGA": "Paga"}
+        )
+        fig_capital = px.bar(
+            capital_long,
+            x="indicador",
+            y="valor",
+            color="Tipo",
+            barmode="group",
+            title="Despesas Correntes x Capital",
+            labels={"valor": "Valor (R$)", "indicador": ""},
+            color_discrete_sequence=CORES_CATEGORICAS,
+        )
+        fig_capital.update_layout(
+            template=TEMPLATE_PLOTLY,
+            height=420,
+            legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
+            margin=dict(b=80),
+        )
+        st.plotly_chart(fig_capital, use_container_width=True)
 
 # ─── Tabela detalhada por município ───────────────────────────────────────────
-st.subheader("Tabela Detalhada por Município")
-
-tabela = (
-    df_top.groupby(["COD_MUNI", "NOM_MUNI", "SIG_UF"], as_index=False)
-    .agg(
-        Dotacao_Atualizada=("VAL_DOTA_ATUA", "sum"),
-        Despesas_Empenhadas=("VAL_DESP_EMPE", "sum"),
-        Despesas_Liquidadas=("VAL_DESP_LIQU", "sum"),
-        Despesas_Pagas=("VAL_DESP_PAGA", "sum"),
+with tab_tabela:
+    tabela = (
+        df_top.groupby(["COD_MUNI", "NOM_MUNI", "SIG_UF"], as_index=False)
+        .agg(
+            Dotacao_Atualizada=("VAL_DOTA_ATUA", "sum"),
+            Despesas_Empenhadas=("VAL_DESP_EMPE", "sum"),
+            Despesas_Liquidadas=("VAL_DESP_LIQU", "sum"),
+            Despesas_Pagas=("VAL_DESP_PAGA", "sum"),
+        )
+        .rename(columns={"NOM_MUNI": "Município", "SIG_UF": "UF", "COD_MUNI": "Cód. IBGE"})
     )
-    .rename(columns={"NOM_MUNI": "Município", "SIG_UF": "UF", "COD_MUNI": "Cód. IBGE"})
-)
-tabela["Saldo_Nao_Empenhado"] = tabela["Dotacao_Atualizada"] - tabela["Despesas_Empenhadas"]
-tabela["Pct_Empenhado"] = tabela.apply(
-    lambda r: pct(r["Despesas_Empenhadas"], r["Dotacao_Atualizada"]), axis=1
-)
-tabela["Pct_Liquidado"] = tabela.apply(
-    lambda r: pct(r["Despesas_Liquidadas"], r["Dotacao_Atualizada"]), axis=1
-)
-tabela["Pct_Pago"] = tabela.apply(
-    lambda r: pct(r["Despesas_Pagas"], r["Dotacao_Atualizada"]), axis=1
-)
-tabela = tabela.sort_values("Despesas_Empenhadas", ascending=False)
+    tabela["Saldo_Nao_Empenhado"] = tabela["Dotacao_Atualizada"] - tabela["Despesas_Empenhadas"]
+    tabela["Pct_Empenhado"] = tabela.apply(
+        lambda r: pct(r["Despesas_Empenhadas"], r["Dotacao_Atualizada"]), axis=1
+    )
+    tabela["Pct_Liquidado"] = tabela.apply(
+        lambda r: pct(r["Despesas_Liquidadas"], r["Dotacao_Atualizada"]), axis=1
+    )
+    tabela["Pct_Pago"] = tabela.apply(
+        lambda r: pct(r["Despesas_Pagas"], r["Dotacao_Atualizada"]), axis=1
+    )
+    tabela = tabela.sort_values("Despesas_Empenhadas", ascending=False)
 
-st.dataframe(
-    tabela,
-    use_container_width=True,
-    hide_index=True,
-    column_config={
-        "Dotacao_Atualizada": st.column_config.NumberColumn("Dotação Atualizada", format="R$ %.2f"),
-        "Despesas_Empenhadas": st.column_config.NumberColumn("Despesas Empenhadas", format="R$ %.2f"),
-        "Despesas_Liquidadas": st.column_config.NumberColumn("Despesas Liquidadas", format="R$ %.2f"),
-        "Despesas_Pagas": st.column_config.NumberColumn("Despesas Pagas", format="R$ %.2f"),
-        "Saldo_Nao_Empenhado": st.column_config.NumberColumn("Saldo Não Empenhado", format="R$ %.2f"),
-        "Pct_Empenhado": st.column_config.NumberColumn("% Empenhado", format="%.2f%%"),
-        "Pct_Liquidado": st.column_config.NumberColumn("% Liquidado", format="%.2f%%"),
-        "Pct_Pago": st.column_config.NumberColumn("% Pago", format="%.2f%%"),
-    },
-)
+    st.dataframe(
+        tabela,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Dotacao_Atualizada": st.column_config.NumberColumn("Dotação Atualizada", format="R$ %.2f"),
+            "Despesas_Empenhadas": st.column_config.NumberColumn("Despesas Empenhadas", format="R$ %.2f"),
+            "Despesas_Liquidadas": st.column_config.NumberColumn("Despesas Liquidadas", format="R$ %.2f"),
+            "Despesas_Pagas": st.column_config.NumberColumn("Despesas Pagas", format="R$ %.2f"),
+            "Saldo_Nao_Empenhado": st.column_config.NumberColumn("Saldo Não Empenhado", format="R$ %.2f"),
+            "Pct_Empenhado": st.column_config.NumberColumn("% Empenhado", format="%.2f%%"),
+            "Pct_Liquidado": st.column_config.NumberColumn("% Liquidado", format="%.2f%%"),
+            "Pct_Pago": st.column_config.NumberColumn("% Pago", format="%.2f%%"),
+        },
+    )
+
+st.divider()
 
 # ─── Download ──────────────────────────────────────────────────────────────
 st.download_button(
