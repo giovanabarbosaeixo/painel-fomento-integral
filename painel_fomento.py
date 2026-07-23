@@ -18,20 +18,144 @@ import streamlit as st
 # ─── Config da página ────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Fomento Tempo Integral - 1º Bimestre 2026",
+    page_icon="🎓",
     layout="wide",
 )
 
+# ─── Paleta da marca ──────────────────────────────────────────────────────────
+NAVY    = "#192d4d"   # azul-marinho — cor primária
+GOLD    = "#e8a600"   # dourado — cor de destaque/acento
+WINE    = "#962e4d"   # vinho
+GREEN   = "#2a412d"   # verde escuro
+BLUE    = "#6091d8"   # azul médio
+SLATE   = "#bac8dd"   # azul-acinzentado claro
+INK     = "#1c2b3a"   # texto principal
+BG_APP  = "#f4f6fa"   # fundo da página
+BG_CARD = "#ffffff"   # fundo dos cartões
+
 # ─── Paleta categórica (ordem fixa, não ciclar) ──────────────────────────────
-COR_1_AZUL    = "#2a78d6"
-COR_2_LARANJA = "#eb6834"
-COR_3_AGUA    = "#1baf7a"
-CORES_CATEGORICAS = [COR_1_AZUL, COR_2_LARANJA, COR_3_AGUA]
+CORES_CATEGORICAS = [NAVY, GOLD, WINE, GREEN]
 
 # Rampa sequencial de azul (do mais claro ao mais escuro), usada quando as
 # barras representam estágios do MESMO indicador (não categorias diferentes)
-RAMPA_AZUL = ["#9ec5f4", "#5598e7", "#2a78d6", "#184f95"]
+RAMPA_AZUL = ["#dde4ee", SLATE, BLUE, NAVY]
 
 TEMPLATE_PLOTLY = "plotly_white"
+
+# ─── Estilo visual (CSS) ──────────────────────────────────────────────────────
+st.markdown(
+    f"""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {{
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }}
+
+    .stApp {{
+        background-color: {BG_APP};
+    }}
+
+    /* ─ Cabeçalho ─ */
+    h1 {{
+        color: {NAVY} !important;
+        font-weight: 800 !important;
+        padding-bottom: 0 !important;
+        letter-spacing: -0.02em;
+    }}
+    div[data-testid="stAppViewBlockContainer"] h2 {{
+        color: {NAVY} !important;
+        font-weight: 700 !important;
+        border-left: 6px solid {GOLD};
+        padding-left: 0.6rem;
+        margin-top: 1.6rem !important;
+    }}
+    div[data-testid="stAppViewBlockContainer"] h3 {{
+        color: {INK} !important;
+        font-weight: 600 !important;
+    }}
+
+    /* ─ Divisores ─ */
+    div[data-testid="stAppViewBlockContainer"] hr {{
+        border: none;
+        height: 3px;
+        background: linear-gradient(90deg, {GOLD}, {SLATE} 60%, transparent);
+        border-radius: 4px;
+        margin: 1.6rem 0;
+    }}
+
+    /* ─ Cartões de métricas ─ */
+    div[data-testid="stMetric"] {{
+        background: {BG_CARD};
+        border: 1px solid #e4e8f0;
+        border-top: 4px solid {GOLD};
+        border-radius: 12px;
+        padding: 1rem 1.1rem 0.8rem 1.1rem;
+        box-shadow: 0 2px 10px rgba(25, 45, 77, 0.06);
+    }}
+    div[data-testid="stMetric"] label {{
+        color: #5b6b81 !important;
+        font-weight: 600 !important;
+    }}
+    div[data-testid="stMetricValue"] {{
+        color: {NAVY} !important;
+        font-weight: 800 !important;
+    }}
+    div[data-testid="stMetricValue"] p {{
+        font-size: 1.5rem !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: break-word;
+        line-height: 1.25 !important;
+    }}
+
+    /* ─ Sidebar ─ */
+    section[data-testid="stSidebar"] {{
+        background-color: {NAVY};
+    }}
+    section[data-testid="stSidebar"] * {{
+        color: #eef2f8 !important;
+    }}
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {{
+        color: #ffffff !important;
+    }}
+    section[data-testid="stSidebar"] [data-baseweb="tag"] {{
+        background-color: {GOLD} !important;
+    }}
+    section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] [data-baseweb="base-input"] {{
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+    }}
+
+    /* ─ Botão de download ─ */
+    .stDownloadButton button {{
+        background-color: {GOLD} !important;
+        color: {NAVY} !important;
+        font-weight: 700 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(232, 166, 0, 0.35);
+    }}
+    .stDownloadButton button:hover {{
+        background-color: {NAVY} !important;
+        color: #ffffff !important;
+    }}
+
+    /* ─ Cartões de gráfico ─ */
+    div[data-testid="stPlotlyChart"] {{
+        background: {BG_CARD};
+        border-radius: 12px;
+        padding: 0.6rem;
+        box-shadow: 0 2px 10px rgba(25, 45, 77, 0.06);
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 # ─── Constantes da base ──────────────────────────────────────────────────────
 SPREADSHEET_ID = "1zB9PhXRcORlCP3GOw-1rytEqikeru2bNI_GMd32owWE"
@@ -202,7 +326,7 @@ with col_uf:
         orientation="h",
         title=f"{indicador_nome} por Estado",
         labels={indicador_col: indicador_nome, "SIG_UF": "UF"},
-        color_discrete_sequence=[COR_1_AZUL],
+        color_discrete_sequence=[NAVY],
     )
     fig_uf.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 20 * len(rank_uf)))
     st.plotly_chart(fig_uf, use_container_width=True)
@@ -223,7 +347,7 @@ with col_muni:
         orientation="h",
         title=f"Top {top_n} Municípios - {indicador_nome}",
         labels={indicador_col: indicador_nome, "MUNI_UF": "Município"},
-        color_discrete_sequence=[COR_1_AZUL],
+        color_discrete_sequence=[NAVY],
     )
     fig_muni.update_layout(template=TEMPLATE_PLOTLY, height=max(320, 24 * len(rank_muni)))
     st.plotly_chart(fig_muni, use_container_width=True)
