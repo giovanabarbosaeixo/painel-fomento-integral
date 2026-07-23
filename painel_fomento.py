@@ -410,7 +410,12 @@ with col_a:
         labels={"valor": "Valor (R$)", "indicador": "", "NOM_CLAS": "Classificação"},
         color_discrete_sequence=CORES_CATEGORICAS,
     )
-    fig_fundeb.update_layout(template=TEMPLATE_PLOTLY, height=380)
+    fig_fundeb.update_layout(
+        template=TEMPLATE_PLOTLY,
+        height=420,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
+        margin=dict(b=80),
+    )
     st.plotly_chart(fig_fundeb, use_container_width=True)
 
 with col_b:
@@ -423,7 +428,12 @@ with col_b:
         title="Creche x Pré-escola x Outros (Empenhada)",
         color_discrete_sequence=CORES_CATEGORICAS,
     )
-    fig_ident.update_layout(template=TEMPLATE_PLOTLY, height=380)
+    fig_ident.update_layout(
+        template=TEMPLATE_PLOTLY,
+        height=420,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5, title=None),
+        margin=dict(b=80),
+    )
     st.plotly_chart(fig_ident, use_container_width=True)
 
 with col_c:
@@ -445,7 +455,12 @@ with col_c:
         labels={"valor": "Valor (R$)", "indicador": ""},
         color_discrete_sequence=CORES_CATEGORICAS,
     )
-    fig_capital.update_layout(template=TEMPLATE_PLOTLY, height=380)
+    fig_capital.update_layout(
+        template=TEMPLATE_PLOTLY,
+        height=420,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, title=None),
+        margin=dict(b=80),
+    )
     st.plotly_chart(fig_capital, use_container_width=True)
 
 st.divider()
