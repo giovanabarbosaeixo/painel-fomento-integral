@@ -37,7 +37,7 @@ CORES_CATEGORICAS = [NAVY, WINE, GREEN]
 
 # Rampa sequencial de azul (do mais claro ao mais escuro), usada quando as
 # barras representam estágios do MESMO indicador (não categorias diferentes)
-RAMPA_AZUL = ["#dde4ee", SLATE, BLUE, NAVY]
+RAMPA_AZUL = [SLATE, "#8daddb", BLUE, NAVY]
 
 TEMPLATE_PLOTLY = "plotly_white"
 
@@ -202,8 +202,38 @@ def pct(numerador: float, denominador: float) -> float:
 # ─── Carrega e prepara ────────────────────────────────────────────────────────
 df = carregar_dados()
 
-st.title("Fomento à Educação em Tempo Integral")
-st.subheader("Dados do 1º bimestre de 2026")
+st.markdown(
+    f"""
+    <div style="
+        background: {NAVY};
+        border-radius: 14px;
+        padding: 1.8rem 2.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 16px rgba(25, 45, 77, 0.25);
+    ">
+        <div>
+            <div style="
+                color: #ffffff;
+                font-weight: 800;
+                font-size: 2.1rem;
+                letter-spacing: -0.02em;
+                line-height: 1.2;
+            ">Fomento à Educação em Tempo Integral</div>
+            <div style="
+                color: #c7d3e6;
+                font-size: 1.05rem;
+                font-weight: 500;
+                margin-top: 0.3rem;
+            ">Dados do 1º bimestre de 2026</div>
+        </div>
+        <div style="font-size: 3rem; line-height: 1;">🎓</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # ─── Filtros (sidebar) ────────────────────────────────────────────────────────
 st.sidebar.header("Filtros")
