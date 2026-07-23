@@ -35,9 +35,8 @@ BG_CARD = "#ffffff"   # fundo dos cartões
 # ─── Paleta categórica (ordem fixa, não ciclar) ──────────────────────────────
 CORES_CATEGORICAS = [NAVY, WINE, GREEN]
 
-# Rampa sequencial de azul (do mais claro ao mais escuro), usada quando as
-# barras representam estágios do MESMO indicador (não categorias diferentes)
-RAMPA_AZUL = [SLATE, "#8daddb", BLUE, NAVY]
+# Cores do gráfico de Dotação > Empenho > Liquidação > Pagamento
+CORES_EVOLUCAO = [NAVY, WINE, GREEN, BLUE]
 
 TEMPLATE_PLOTLY = "plotly_white"
 
@@ -319,7 +318,7 @@ fig_evolucao = go.Figure(
     go.Bar(
         x=["Dotação Atualizada", "Despesas Empenhadas", "Despesas Liquidadas", "Despesas Pagas"],
         y=[dotacao, empenhada, liquidada, paga],
-        marker={"color": RAMPA_AZUL},
+        marker={"color": CORES_EVOLUCAO},
         text=[dotacao, empenhada, liquidada, paga],
         texttemplate="%{text:,.2f}",
         textposition="outside",
