@@ -24,8 +24,7 @@ st.set_page_config(
 
 # ─── Paleta da marca ──────────────────────────────────────────────────────────
 NAVY    = "#192d4d"   # azul-marinho — cor primária
-GOLD    = "#e8a600"   # dourado — cor de destaque/acento
-WINE    = "#962e4d"   # vinho
+WINE    = "#962e4d"   # vinho — cor de destaque/acento
 GREEN   = "#2a412d"   # verde escuro
 BLUE    = "#6091d8"   # azul médio
 SLATE   = "#bac8dd"   # azul-acinzentado claro
@@ -34,7 +33,7 @@ BG_APP  = "#f4f6fa"   # fundo da página
 BG_CARD = "#ffffff"   # fundo dos cartões
 
 # ─── Paleta categórica (ordem fixa, não ciclar) ──────────────────────────────
-CORES_CATEGORICAS = [NAVY, GOLD, WINE, GREEN]
+CORES_CATEGORICAS = [NAVY, WINE, GREEN]
 
 # Rampa sequencial de azul (do mais claro ao mais escuro), usada quando as
 # barras representam estágios do MESMO indicador (não categorias diferentes)
@@ -66,7 +65,7 @@ st.markdown(
     div[data-testid="stAppViewBlockContainer"] h2 {{
         color: {NAVY} !important;
         font-weight: 700 !important;
-        border-left: 6px solid {GOLD};
+        border-left: 6px solid {WINE};
         padding-left: 0.6rem;
         margin-top: 1.6rem !important;
     }}
@@ -79,7 +78,7 @@ st.markdown(
     div[data-testid="stAppViewBlockContainer"] hr {{
         border: none;
         height: 3px;
-        background: linear-gradient(90deg, {GOLD}, {SLATE} 60%, transparent);
+        background: linear-gradient(90deg, {WINE}, {SLATE} 60%, transparent);
         border-radius: 4px;
         margin: 1.6rem 0;
     }}
@@ -88,7 +87,7 @@ st.markdown(
     div[data-testid="stMetric"] {{
         background: {BG_CARD};
         border: 1px solid #e4e8f0;
-        border-top: 4px solid {GOLD};
+        border-top: 4px solid {WINE};
         border-radius: 12px;
         padding: 1rem 1.1rem 0.8rem 1.1rem;
         box-shadow: 0 2px 10px rgba(25, 45, 77, 0.06);
@@ -123,7 +122,7 @@ st.markdown(
         color: #ffffff !important;
     }}
     section[data-testid="stSidebar"] [data-baseweb="tag"] {{
-        background-color: {GOLD} !important;
+        background-color: {WINE} !important;
     }}
     section[data-testid="stSidebar"] [data-baseweb="select"] > div,
     section[data-testid="stSidebar"] [data-baseweb="base-input"] {{
@@ -133,12 +132,12 @@ st.markdown(
 
     /* ─ Botão de download ─ */
     .stDownloadButton button {{
-        background-color: {GOLD} !important;
-        color: {NAVY} !important;
+        background-color: {WINE} !important;
+        color: #ffffff !important;
         font-weight: 700 !important;
         border: none !important;
         border-radius: 8px !important;
-        box-shadow: 0 2px 8px rgba(232, 166, 0, 0.35);
+        box-shadow: 0 2px 8px rgba(150, 46, 77, 0.35);
     }}
     .stDownloadButton button:hover {{
         background-color: {NAVY} !important;
@@ -286,16 +285,23 @@ st.divider()
 # ─── Comparação dotação > empenho > liquidação > pagamento ──────────────────
 st.subheader("Dotação, Empenho, Liquidação e Pagamento")
 
-fig_funil = go.Figure(
-    go.Funnel(
-        y=["Dotação Atualizada", "Despesas Empenhadas", "Despesas Liquidadas", "Despesas Pagas"],
-        x=[dotacao, empenhada, liquidada, paga],
+fig_evolucao = go.Figure(
+    go.Bar(
+        x=["Dotação Atualizada", "Despesas Empenhadas", "Despesas Liquidadas", "Despesas Pagas"],
+        y=[dotacao, empenhada, liquidada, paga],
         marker={"color": RAMPA_AZUL},
-        texttemplate="%{value:,.2f}",
+        text=[dotacao, empenhada, liquidada, paga],
+        texttemplate="%{text:,.2f}",
+        textposition="outside",
     )
 )
-fig_funil.update_layout(template=TEMPLATE_PLOTLY, height=420)
-st.plotly_chart(fig_funil, use_container_width=True)
+fig_evolucao.update_layout(
+    template=TEMPLATE_PLOTLY,
+    height=420,
+    xaxis_title="",
+    yaxis_title="Valor (R$)",
+)
+st.plotly_chart(fig_evolucao, use_container_width=True)
 
 st.divider()
 
